@@ -1,0 +1,327 @@
+{% extends 'core/base.html' %}
+
+{% block title %}EcoShop - My Dashboard{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #2d7d6e;
+        --accent: #d4a574;
+    }
+
+    .dashboard-header {
+        background: linear-gradient(135deg, var(--primary) 0%, #1f5a52 100%);
+        color: white;
+        padding: 2.5rem 2rem;
+        border-radius: 16px;
+        margin-bottom: 2rem;
+    }
+
+    .stat-box {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        border: 1px solid #e5e7eb;
+        transition: all 0.3s ease;
+    }
+
+    .stat-box:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    .stat-value {
+        font-family: 'Playfair Display', serif;
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        color: #6b7280;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .stat-subtitle {
+        font-size: 0.8rem;
+        color: var(--accent);
+        margin-top: 0.5rem;
+    }
+
+    .card-header {
+        border-bottom: 2px solid #f3f4f6;
+        padding-bottom: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .order-item {
+        border-left: 4px solid var(--primary);
+        padding: 1.25rem;
+        background: white;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        transition: all 0.2s;
+    }
+
+    .order-item:hover {
+        background: #f9fafb;
+    }
+
+    .order-id {
+        font-weight: 700;
+        color: #1a1a1a;
+        margin-bottom: 0.5rem;
+    }
+
+    .order-date {
+        font-size: 0.85rem;
+        color: #9ca3af;
+    }
+
+    .order-amount {
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: var(--primary);
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 0.4rem 0.8rem;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .status-completed {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .progress-bar {
+        width: 100%;
+        height: 6px;
+        background: #e5e7eb;
+        border-radius: 3px;
+        overflow: hidden;
+        margin: 1rem 0;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        border-radius: 3px;
+        transition: width 0.3s ease;
+    }
+
+    .challenge-box {
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        transition: all 0.2s;
+    }
+
+    .challenge-box:hover {
+        border-color: var(--primary);
+        background: #f9fafb;
+    }
+
+    .challenge-title {
+        font-weight: 700;
+        color: #1a1a1a;
+        margin-bottom: 0.75rem;
+    }
+
+    .challenge-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.85rem;
+        color: #6b7280;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 2rem;
+    }
+
+    .empty-icon {
+        font-size: 3rem;
+        color: #d1d5db;
+        margin-bottom: 1rem;
+    }
+
+    .badge-rank {
+        display: inline-block;
+        background: linear-gradient(135deg, #fbbf24, #f59e0b);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-weight: 700;
+    }
+</style>
+
+<!-- Header -->
+<div class="dashboard-header">
+    <h1 class="text-3xl md:text-4xl font-bold mb-2">Welcome back, {{ user.username }}! 🌱</h1>
+    <p class="text-gray-100">Track your sustainable shopping impact and eco-journey</p>
+</div>
+
+<!-- Stats Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="stat-box">
+        <div class="stat-value">{{ eco_points }}</div>
+        <div class="stat-label">Eco Points</div>
+        <div class="stat-subtitle">🎯 Earn more by shopping green</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-value">{{ carbon_saved|default:"0" }}kg</div>
+        <div class="stat-label">CO₂ Saved</div>
+        <div class="stat-subtitle">🌍 Your environmental impact</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-value">{{ recent_orders|length }}</div>
+        <div class="stat-label">Orders</div>
+        <div class="stat-subtitle">🛍️ Sustainable purchases</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-value">
+            <span class="badge-rank">#245</span>
+        </div>
+        <div class="stat-label">Global Rank</div>
+        <div class="stat-subtitle">⭐ Top eco-warrior</div>
+    </div>
+</div>
+
+<!-- Recent Orders Section -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+    <div class="lg:col-span-2">
+        <div class="bg-white rounded-12px border border-gray-200 p-6">
+            <div class="card-header">
+                <h2 class="text-xl font-bold text-gray-900">📦 Recent Orders</h2>
+            </div>
+
+            {% if recent_orders %}
+                <div class="space-y-3">
+                    {% for order in recent_orders %}
+                    <div class="order-item">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <div class="order-id">Order #{{ order.id }}</div>
+                                <div class="order-date">{{ order.created_at|date:"M d, Y" }}</div>
+                            </div>
+                            <span class="status-badge {% if order.status == 'completed' %}status-completed{% else %}status-pending{% endif %}">
+                                {{ order.status|title }}
+                            </span>
+                        </div>
+                        <div class="text-right">
+                            <div class="order-amount">${{ order.total_amount }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">🛍️</div>
+                    <h3 class="text-lg font-semibold text-gray-600 mb-2">No orders yet</h3>
+                    <p class="text-gray-500 mb-4">Start your sustainable shopping journey today!</p>
+                    <a href="{% url 'product_list' %}" class="inline-block bg-gray-900 text-white px-6 py-2 rounded-lg hover:bg-gray-800">
+                        Browse Products
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Quick Stats Sidebar -->
+    <div class="space-y-6">
+        <div class="bg-white rounded-12px border border-gray-200 p-6">
+            <h3 class="font-bold text-gray-900 mb-4">💚 Impact Summary</h3>
+            <div class="space-y-3">
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span class="text-gray-600">Monthly Savings</span>
+                        <span class="font-semibold">15kg CO₂</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 75%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span class="text-gray-600">Trees Contributed</span>
+                        <span class="font-semibold">12</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 60%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span class="text-gray-600">Plastic Saved</span>
+                        <span class="font-semibold">8.5kg</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 85%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-12px border border-blue-200 p-6">
+            <h3 class="font-bold text-blue-900 mb-3">🎁 Next Reward</h3>
+            <p class="text-blue-800 text-sm mb-4">Get 500 more eco points to unlock 15% discount!</p>
+            <div class="progress-bar">
+                <div class="progress-fill" style="background: linear-gradient(90deg, #3b82f6, #60a5fa); width: 65%"></div>
+            </div>
+            <div class="text-xs text-blue-700 mt-2">325 / 500 points</div>
+        </div>
+    </div>
+</div>
+
+<!-- Active Challenges -->
+<div class="bg-white rounded-12px border border-gray-200 p-6">
+    <div class="card-header">
+        <h2 class="text-xl font-bold text-gray-900">🎮 Active Challenges</h2>
+    </div>
+
+    <div class="space-y-4">
+        <div class="challenge-box">
+            <div class="flex justify-between items-start mb-2">
+                <div class="challenge-title">Plastic-Free Week</div>
+                <span style="color: var(--accent); font-weight: 700;">350 / 500 pts</span>
+            </div>
+            <p class="text-sm text-gray-600 mb-3">Buy 3 plastic-free products this week</p>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 70%"></div>
+            </div>
+            <div class="challenge-meta">
+                <span>70% complete</span>
+                <span>3 days left</span>
+            </div>
+        </div>
+
+        <div class="challenge-box">
+            <div class="flex justify-between items-start mb-2">
+                <div class="challenge-title">Organic Month</div>
+                <span style="color: var(--accent); font-weight: 700;">200 / 750 pts</span>
+            </div>
+            <p class="text-sm text-gray-600 mb-3">Purchase organic products throughout the month</p>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 26%"></div>
+            </div>
+            <div class="challenge-meta">
+                <span>26% complete</span>
+                <span>18 days left</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

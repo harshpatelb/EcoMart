@@ -1,0 +1,281 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Reject Seller - {{ seller_request.company_name }}{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #2d7d6e;
+    }
+
+    .modal-container {
+        max-width: 600px;
+        margin: 3rem auto;
+    }
+
+    .modal-card {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        border: 1px solid #e5e7eb;
+    }
+
+    .modal-header {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: white;
+        padding: 2rem;
+        text-align: center;
+    }
+
+    .modal-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+
+    .modal-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .modal-subtitle {
+        opacity: 0.9;
+        font-size: 1rem;
+    }
+
+    .modal-body {
+        padding: 2rem;
+    }
+
+    .seller-info {
+        background: #f9fafb;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        color: #6b7280;
+        font-weight: 600;
+    }
+
+    .info-value {
+        color: #1a1a1a;
+        font-weight: 500;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        font-weight: 600;
+        color: #1a1a1a;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-textarea {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        border: 2px solid #e5e7eb;
+        border-radius: 10px;
+        font-family: inherit;
+        font-size: 0.95rem;
+        resize: vertical;
+        min-height: 120px;
+    }
+
+    .form-textarea:focus {
+        outline: none;
+        border-color: #ef4444;
+        box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+    }
+
+    .quick-reasons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .reason-chip {
+        padding: 0.5rem 1rem;
+        background: #f3f4f6;
+        border: 2px solid #e5e7eb;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .reason-chip:hover {
+        background: #e5e7eb;
+        border-color: #d1d5db;
+    }
+
+    .modal-footer {
+        padding: 1.5rem 2rem;
+        background: #f9fafb;
+        display: flex;
+        gap: 1rem;
+    }
+
+    .btn {
+        flex: 1;
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        text-decoration: none;
+    }
+
+    .btn-reject {
+        background: #ef4444;
+        color: white;
+    }
+
+    .btn-reject:hover {
+        background: #dc2626;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-cancel {
+        background: white;
+        color: #6b7280;
+        border: 2px solid #e5e7eb;
+    }
+
+    .btn-cancel:hover {
+        background: #f9fafb;
+    }
+
+    .warning-box {
+        background: #fef3c7;
+        border-left: 4px solid #f59e0b;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .warning-box-text {
+        color: #92400e;
+        font-size: 0.9rem;
+        line-height: 1.6;
+    }
+</style>
+
+<div class="modal-container">
+    <div class="modal-card">
+        <!-- Header -->
+        <div class="modal-header">
+            <div class="modal-icon">❌</div>
+            <h1 class="modal-title">Reject Seller Request</h1>
+            <p class="modal-subtitle">Decline application from {{ seller_request.user.username }}</p>
+        </div>
+
+        <!-- Body -->
+        <div class="modal-body">
+            <!-- Seller Info -->
+            <div class="seller-info">
+                <div class="info-row">
+                    <span class="info-label">Company Name</span>
+                    <span class="info-value">{{ seller_request.company_name }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">User</span>
+                    <span class="info-value">{{ seller_request.user.username }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Email</span>
+                    <span class="info-value">{{ seller_request.user.email }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Submitted</span>
+                    <span class="info-value">{{ seller_request.submitted_at|date:"M d, Y" }}</span>
+                </div>
+            </div>
+
+            <!-- Warning Box -->
+            <div class="warning-box">
+                <p class="warning-box-text">
+                    <strong>⚠️ Important:</strong> An email notification will be sent to the seller explaining why their application was not approved. They can reapply after addressing the issues.
+                </p>
+            </div>
+
+            <!-- Form -->
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        Reason for Rejection *
+                        <span style="color: #9ca3af; font-weight: normal; font-size: 0.85rem;">
+                            • Be clear and constructive
+                        </span>
+                    </label>
+                    
+                    <div class="quick-reasons">
+                        <button type="button" class="reason-chip" onclick="setReason('Incomplete business information')">
+                            Incomplete info
+                        </button>
+                        <button type="button" class="reason-chip" onclick="setReason('Invalid business license')">
+                            Invalid license
+                        </button>
+                        <button type="button" class="reason-chip" onclick="setReason('Does not meet sustainability criteria')">
+                            Not eco-friendly
+                        </button>
+                        <button type="button" class="reason-chip" onclick="setReason('Insufficient business description')">
+                            Poor description
+                        </button>
+                    </div>
+
+                    <textarea 
+                        name="reason" 
+                        id="reasonTextarea"
+                        class="form-textarea" 
+                        placeholder="Please provide a detailed reason for rejection..."
+                        required
+                    ></textarea>
+                </div>
+
+                <div class="modal-footer" style="padding: 0; background: none;">
+                    <button type="submit" class="btn btn-reject">
+                        <i class="fas fa-times-circle"></i> Reject & Notify
+                    </button>
+                    <a href="{% url 'seller_request_detail' seller_request.id %}" class="btn btn-cancel">
+                        <i class="fas fa-arrow-left"></i> Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function setReason(reason) {
+    document.getElementById('reasonTextarea').value = reason;
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Delete Product - EcoShop{% endblock %}
+
+{% block content %}
+<style>
+    .confirm-card {
+        max-width: 600px;
+        margin: 3rem auto;
+        background: white;
+        border-radius: 16px;
+        padding: 3rem;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        border: 1px solid #f0f0f0;
+        text-align: center;
+    }
+
+    .warning-icon {
+        font-size: 4rem;
+        color: #ef4444;
+        margin-bottom: 1.5rem;
+    }
+
+    .confirm-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1a1a1a;
+        margin-bottom: 1rem;
+    }
+
+    .confirm-message {
+        color: #6b7280;
+        font-size: 1.05rem;
+        margin-bottom: 2rem;
+        line-height: 1.6;
+    }
+
+    .product-info {
+        background: #f9fafb;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        text-align: left;
+    }
+
+    .product-name {
+        font-weight: 700;
+        color: #1a1a1a;
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .product-meta {
+        color: #6b7280;
+        font-size: 0.95rem;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+    }
+
+    .btn {
+        padding: 1rem 2rem;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        border: none;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-delete {
+        background: #ef4444;
+        color: white;
+    }
+
+    .btn-delete:hover {
+        background: #dc2626;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-cancel {
+        background: white;
+        color: #6b7280;
+        border: 2px solid #e5e7eb;
+    }
+
+    .btn-cancel:hover {
+        background: #f9fafb;
+        border-color: #d1d5db;
+    }
+</style>
+
+<div class="confirm-card">
+    <div class="warning-icon">⚠️</div>
+    
+    <h1 class="confirm-title">Delete Product?</h1>
+    
+    <p class="confirm-message">
+        This action cannot be undone. This will permanently delete the product from your store.
+    </p>
+
+    <div class="product-info">
+        <div class="product-name">{{ product.title }}</div>
+        <div class="product-meta">
+            Category: {{ product.category.name|default:"Uncategorized" }} • 
+            Price: ${{ product.price }} • 
+            Stock: {{ product.stock }}
+        </div>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="button-group">
+            <button type="submit" class="btn btn-delete">
+                <i class="fas fa-trash"></i> Yes, Delete Product
+            </button>
+            <a href="{% url 'seller_dashboard' %}" class="btn btn-cancel">
+                <i class="fas fa-times"></i> Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,316 @@
+{% extends 'core/base.html' %}
+
+{% block title %}EcoShop - Seller Dashboard{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #2d7d6e;
+        --accent: #d4a574;
+    }
+
+    .dashboard-header {
+        background: linear-gradient(135deg, var(--primary) 0%, #1f5a52 100%);
+        color: white;
+        padding: 2.5rem 2rem;
+        border-radius: 16px;
+        margin-bottom: 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        border: 1px solid #e5e7eb;
+        text-align: center;
+    }
+
+    .stat-number {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        color: #6b7280;
+        font-weight: 500;
+    }
+
+    .action-bar {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .btn-add {
+        background: var(--primary);
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-add:hover {
+        background: #1f5a52;
+        transform: translateY(-2px);
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    thead tr {
+        border-bottom: 2px solid #f3f4f6;
+        background: #f9fafb;
+    }
+
+    th {
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: #6b7280;
+        font-size: 0.9rem;
+    }
+
+    tbody tr {
+        border-bottom: 1px solid #f3f4f6;
+        transition: all 0.2s;
+    }
+
+    tbody tr:hover {
+        background: #f9fafb;
+    }
+
+    td {
+        padding: 1rem;
+        color: #1a1a1a;
+    }
+
+    .product-cell {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .product-image {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        background: #e5e7eb;
+        object-fit: cover;
+    }
+
+    .product-info h4 {
+        margin: 0;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .product-info p {
+        margin: 0;
+        font-size: 0.8rem;
+        color: #9ca3af;
+    }
+
+    .eco-score {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-weight: 600;
+        color: var(--primary);
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 0.4rem 0.8rem;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .status-verified {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 2rem;
+        background: white;
+        border-radius: 12px;
+    }
+
+    .empty-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+
+    .empty-state h3 {
+        font-weight: 700;
+        color: #1a1a1a;
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+        color: #6b7280;
+        margin-bottom: 1.5rem;
+    }
+
+    .quick-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .chart-placeholder {
+        background: linear-gradient(135deg, rgba(45, 125, 110, 0.1), rgba(212, 165, 116, 0.1));
+        border-radius: 12px;
+        height: 300px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #9ca3af;
+        font-style: italic;
+    }
+</style>
+
+<!-- Header -->
+<div class="dashboard-header">
+    <div>
+        <h1 class="text-3xl md:text-4xl font-bold mb-1">Seller Dashboard 🛒</h1>
+        <p class="text-gray-100">Manage your sustainable product listings</p>
+    </div>
+    <div class="text-right hidden md:block">
+        <div style="font-size: 2.5rem; font-weight: 700;">{{ total_products }}</div>
+        <div style="font-size: 0.9rem; opacity: 0.9;">Active Listings</div>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="quick-stats">
+    <div class="stat-card">
+        <div class="stat-number">{{ total_products }}</div>
+        <div class="stat-label">Total Products</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">${{ total_sales|default:"0" }}</div>
+        <div class="stat-label">Total Sales</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ products|length }}</div>
+        <div class="stat-label">Active Listings</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ eco_impact|default:"0" }}kg</div>
+        <div class="stat-label">CO₂ Impact</div>
+    </div>
+</div>
+
+<!-- Action Bar -->
+<div class="action-bar">
+    <a href="{% url 'add_product' %}" class="btn-add">
+        <i class="fas fa-plus"></i> Add New Product
+    </a>
+    <button class="btn-add" style="background: transparent; color: var(--primary); border: 2px solid var(--primary);">
+        <i class="fas fa-chart-bar"></i> View Analytics
+    </button>
+</div>
+
+<!-- Products Table -->
+<div>
+    {% if products %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Eco Score</th>
+                    <th>Sales</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                <tr>
+                    <td>
+                        <div class="product-cell">
+                            {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.title }}" class="product-image">
+                            {% else %}
+                            <div class="product-image" style="background: linear-gradient(135deg, #e5e7eb, #f3f4f6); display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-leaf" style="color: #9ca3af;"></i>
+                            </div>
+                            {% endif %}
+                            <div class="product-info">
+                                <h4>{{ product.title }}</h4>
+                                <p>{{ product.description|truncatewords:5 }}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ product.category.name|default:"-" }}</td>
+                    <td><strong>${{ product.price }}</strong></td>
+                    <td>
+                        <span class="eco-score">
+                            <i class="fas fa-leaf"></i> {{ product.eco_score }}/10
+                        </span>
+                    </td>
+                    <td>{{ product.sales|default:"0" }}</td>
+                    <td>
+                        <span class="status-badge {% if product.eco_verified %}status-verified{% else %}status-pending{% endif %}">
+                            {% if product.eco_verified %}✓ Verified{% else %}⏳ Pending{% endif %}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">📦</div>
+        <h3>No products listed yet</h3>
+        <p>Start adding your sustainable products to begin selling on EcoShop</p>
+        <a href="{% url 'add_product' %}" class="btn-add">
+            <i class="fas fa-plus"></i> Add Your First Product
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Sales Chart Placeholder -->
+<div style="margin-top: 3rem;">
+    <h2 style="font-weight: 700; color: #1a1a1a; margin-bottom: 1rem;">Sales Overview</h2>
+    <div class="chart-placeholder">
+        📊 Sales chart will display here (integrate with chart library)
+    </div>
+</div>
+
+{% endblock %}

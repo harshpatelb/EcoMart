@@ -1,0 +1,366 @@
+{% extends 'core/base.html' %}
+
+{% block title %}EcoShop - Admin Dashboard{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #2d7d6e;
+        --accent: #d4a574;
+    }
+
+    .dashboard-header {
+        background: linear-gradient(135deg, var(--primary) 0%, #1f5a52 100%);
+        color: white;
+        padding: 2.5rem 2rem;
+        border-radius: 16px;
+        margin-bottom: 2rem;
+    }
+
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .kpi-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .kpi-value {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .kpi-label {
+        color: #6b7280;
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+    }
+
+    .kpi-meta {
+        font-size: 0.8rem;
+        color: var(--accent);
+        font-weight: 600;
+    }
+
+    .action-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .action-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        text-align: center;
+        border: 2px solid #e5e7eb;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .action-card:hover {
+        border-color: var(--primary);
+        background: #f9fafb;
+        transform: translateY(-2px);
+    }
+
+    .action-icon {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+        color: var(--primary);
+    }
+
+    .action-label {
+        font-weight: 600;
+        color: #1a1a1a;
+    }
+
+    .content-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    @media (max-width: 768px) {
+        .content-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .card {
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+        padding: 1.5rem;
+    }
+
+    .card-title {
+        font-weight: 700;
+        color: #1a1a1a;
+        margin-bottom: 1rem;
+        font-size: 1.1rem;
+    }
+
+    .activity-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        border-bottom: 1px solid #f3f4f6;
+    }
+
+    .activity-item:last-child {
+        border-bottom: none;
+    }
+
+    .activity-text {
+        font-weight: 500;
+        color: #1a1a1a;
+    }
+
+    .activity-time {
+        font-size: 0.85rem;
+        color: #9ca3af;
+    }
+
+    .status-online {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        background: #10b981;
+        border-radius: 50%;
+        margin-right: 0.5rem;
+    }
+
+    .status-text {
+        color: #059669;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+
+    .system-status {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        background: #f9fafb;
+        border-radius: 8px;
+        margin-bottom: 0.75rem;
+    }
+
+    .system-name {
+        font-weight: 500;
+        color: #1a1a1a;
+    }
+
+    .badge-success {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.4rem 0.8rem;
+        background: #dcfce7;
+        color: #166534;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .badge-alert {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.4rem 0.8rem;
+        background: #fef3c7;
+        color: #92400e;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .divider {
+        border-top: 1px solid #f3f4f6;
+        margin: 1rem 0;
+    }
+</style>
+
+<!-- Header -->
+<div class="dashboard-header">
+    <h1 class="text-3xl md:text-4xl font-bold mb-1">⚡ Admin Dashboard</h1>
+    <p class="text-gray-100">Platform management & analytics overview</p>
+</div>
+
+<!-- KPI Cards -->
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-value">{{ total_users|default:"0" }}</div>
+        <div class="kpi-label">Total Users</div>
+        <div class="kpi-meta">📈 +12.5% this month</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-value">{{ total_products|default:"0" }}</div>
+        <div class="kpi-label">Products Listed</div>
+        <div class="kpi-meta">🎯 {{ pending_products|default:"0" }} pending review</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-value">{{ total_sellers|default:"0" }}</div>
+        <div class="kpi-label">Verified Sellers</div>
+        <div class="kpi-meta">✅ All active</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-value">{{ total_orders|default:"0" }}</div>
+        <div class="kpi-label">Total Orders</div>
+        <div class="kpi-meta">💰 Revenue growing</div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="action-grid">
+    <a href="/admin/" class="action-card">
+        <div class="action-icon">⚙️</div>
+        <div class="action-label">Admin Panel</div>
+    </a>
+    <a href="{% url 'product_list' %}" class="action-card">
+        <div class="action-icon">📦</div>
+        <div class="action-label">View Products</div>
+    </a>
+    <a href="{% url 'manage_seller_requests' %}" class="action-card">
+        <div class="action-icon">👥</div>
+        <div class="action-label">Seller Requests</div>
+    </a>
+    <a href="#" class="action-card">
+        <div class="action-icon">📊</div>
+        <div class="action-label">Analytics</div>
+    </a>
+</div>
+
+<!-- Platform Overview -->
+<div class="content-grid">
+    <!-- Recent Activity -->
+    <div class="card">
+        <div class="card-title">📋 Recent Activity</div>
+        <div class="activity-item">
+            <div>
+                <div class="activity-text">New user registered</div>
+                <div class="activity-time">2 minutes ago</div>
+            </div>
+        </div>
+        <div class="activity-item">
+            <div>
+                <div class="activity-text">Product added for review</div>
+                <div class="activity-time">15 minutes ago</div>
+            </div>
+        </div>
+        <div class="activity-item">
+            <div>
+                <div class="activity-text">Order completed successfully</div>
+                <div class="activity-time">45 minutes ago</div>
+            </div>
+        </div>
+        <div class="activity-item">
+            <div>
+                <div class="activity-text">Seller request approved</div>
+                <div class="activity-time">1 hour ago</div>
+            </div>
+        </div>
+        <div class="activity-item">
+            <div>
+                <div class="activity-text">New product category created</div>
+                <div class="activity-time">3 hours ago</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Status -->
+    <div class="card">
+        <div class="card-title">🔧 System Status</div>
+
+        <div class="system-status">
+            <div class="system-name">Database Connection</div>
+            <span class="badge-success">
+                <span class="status-online"></span> Online
+            </span>
+        </div>
+
+        <div class="system-status">
+            <div class="system-name">AI Services</div>
+            <span class="badge-success">
+                <span class="status-online"></span> Active
+            </span>
+        </div>
+
+        <div class="system-status">
+            <div class="system-name">Payment Gateway</div>
+            <span class="badge-success">
+                <span class="status-online"></span> Connected
+            </span>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="system-status">
+            <div class="system-name">Email Service</div>
+            <span class="badge-success">
+                <span class="status-online"></span> Operational
+            </span>
+        </div>
+
+        <div class="system-status">
+            <div class="system-name">API Response Time</div>
+            <span class="badge-success">
+                <span class="status-online"></span> 120ms
+            </span>
+        </div>
+    </div>
+</div>
+
+<!-- Additional Metrics -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="card">
+        <div class="card-title">🌍 Environmental Impact</div>
+        <div style="font-size: 2rem; font-weight: 700; color: var(--primary); margin-bottom: 0.5rem;">
+            45.2K kg
+        </div>
+        <p style="color: #6b7280; margin-bottom: 1rem;">Total CO₂ saved through platform</p>
+        <div style="background: #f3f4f6; height: 6px; border-radius: 3px; overflow: hidden;">
+            <div style="width: 75%; height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent));"></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">🌳 Trees Planted</div>
+        <div style="font-size: 2rem; font-weight: 700; color: var(--primary); margin-bottom: 0.5rem;">
+            12,847
+        </div>
+        <p style="color: #6b7280; margin-bottom: 1rem;">Through eco-point initiatives</p>
+        <div style="background: #f3f4f6; height: 6px; border-radius: 3px; overflow: hidden;">
+            <div style="width: 85%; height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent));"></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">♻️ Plastic Diverted</div>
+        <div style="font-size: 2rem; font-weight: 700; color: var(--primary); margin-bottom: 0.5rem;">
+            3.5K kg
+        </div>
+        <p style="color: #6b7280; margin-bottom: 1rem;">From landfills</p>
+        <div style="background: #f3f4f6; height: 6px; border-radius: 3px; overflow: hidden;">
+            <div style="width: 65%; height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent));"></div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,8 +1,0 @@
-<h2>Your Products</h2>
-<a href="{% url 'add_product' %}">Add New Product</a>
-
-<ul>
-{% for p in products %}
-    <li>{{ p.title }} - ${{ p.price }}</li>
-{% endfor %}
-</ul>

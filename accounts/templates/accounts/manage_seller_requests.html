@@ -1,0 +1,328 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Manage Seller Requests - EcoShop{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #2d7d6e;
+        --accent: #d4a574;
+    }
+
+    .admin-header {
+        background: linear-gradient(135deg, var(--primary) 0%, #1f5a52 100%);
+        color: white;
+        padding: 2.5rem;
+        border-radius: 16px;
+        margin-bottom: 2rem;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        text-align: center;
+        border: 1px solid #e5e7eb;
+        transition: all 0.2s;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        color: #6b7280;
+        font-weight: 500;
+    }
+
+    .filter-tabs {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+        background: white;
+        padding: 0.5rem;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+    }
+
+    .filter-tab {
+        flex: 1;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.2s;
+        text-decoration: none;
+        text-align: center;
+        color: #6b7280;
+    }
+
+    .filter-tab:hover {
+        background: #f3f4f6;
+    }
+
+    .filter-tab.active {
+        background: var(--primary);
+        color: white;
+    }
+
+    .requests-list {
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+        overflow: hidden;
+    }
+
+    .request-item {
+        padding: 1.5rem;
+        border-bottom: 1px solid #f3f4f6;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 1.5rem;
+        align-items: center;
+        transition: all 0.2s;
+    }
+
+    .request-item:hover {
+        background: #f9fafb;
+    }
+
+    .request-item:last-child {
+        border-bottom: none;
+    }
+
+    .request-avatar {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: var(--primary);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+
+    .request-info {
+        flex: 1;
+    }
+
+    .request-company {
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: #1a1a1a;
+        margin-bottom: 0.25rem;
+    }
+
+    .request-user {
+        color: #6b7280;
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .request-meta {
+        display: flex;
+        gap: 1rem;
+        font-size: 0.85rem;
+        color: #9ca3af;
+    }
+
+    .request-actions {
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    .btn {
+        padding: 0.625rem 1.25rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: none;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-approve {
+        background: #10b981;
+        color: white;
+    }
+
+    .btn-approve:hover {
+        background: #059669;
+        transform: translateY(-1px);
+    }
+
+    .btn-reject {
+        background: #ef4444;
+        color: white;
+    }
+
+    .btn-reject:hover {
+        background: #dc2626;
+        transform: translateY(-1px);
+    }
+
+    .btn-view {
+        background: white;
+        border: 2px solid var(--primary);
+        color: var(--primary);
+    }
+
+    .btn-view:hover {
+        background: var(--primary);
+        color: white;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 700;
+    }
+
+    .status-pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-approved {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-rejected {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: #9ca3af;
+    }
+
+    .empty-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+</style>
+
+<!-- Header -->
+<div class="admin-header">
+    <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">👥 Manage Seller Requests</h1>
+    <p style="opacity: 0.9;">Review and approve seller applications</p>
+</div>
+
+<!-- Statistics -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ pending_count }}</div>
+        <div class="stat-label">⏳ Pending</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ approved_count }}</div>
+        <div class="stat-label">✅ Approved</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ rejected_count }}</div>
+        <div class="stat-label">❌ Rejected</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ pending_count|add:approved_count|add:rejected_count }}</div>
+        <div class="stat-label">📊 Total</div>
+    </div>
+</div>
+
+<!-- Filter Tabs -->
+<div class="filter-tabs">
+    <a href="?status=pending" class="filter-tab {% if status_filter == 'pending' %}active{% endif %}">
+        ⏳ Pending ({{ pending_count }})
+    </a>
+    <a href="?status=approved" class="filter-tab {% if status_filter == 'approved' %}active{% endif %}">
+        ✅ Approved ({{ approved_count }})
+    </a>
+    <a href="?status=rejected" class="filter-tab {% if status_filter == 'rejected' %}active{% endif %}">
+        ❌ Rejected ({{ rejected_count }})
+    </a>
+    <a href="?status=all" class="filter-tab {% if status_filter == 'all' %}active{% endif %}">
+        📋 All
+    </a>
+</div>
+
+<!-- Requests List -->
+<div class="requests-list">
+    {% if requests %}
+        {% for req in requests %}
+        <div class="request-item">
+            <div class="request-avatar">
+                {{ req.user.username|first|upper }}
+            </div>
+
+            <div class="request-info">
+                <div class="request-company">{{ req.company_name }}</div>
+                <div class="request-user">
+                    <i class="fas fa-user"></i> {{ req.user.username }} ({{ req.user.email }})
+                </div>
+                <div class="request-meta">
+                    <span><i class="fas fa-calendar"></i> {{ req.submitted_at|date:"M d, Y" }}</span>
+                    <span><i class="fas fa-phone"></i> {{ req.phone }}</span>
+                    {% if req.website %}
+                    <span><i class="fas fa-globe"></i> <a href="{{ req.website }}" target="_blank">Website</a></span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="request-actions">
+                {% if req.status == 'pending' %}
+                    <a href="{% url 'approve_seller_request' req.id %}" class="btn btn-approve">
+                        <i class="fas fa-check"></i> Approve
+                    </a>
+                    <a href="{% url 'reject_seller_request' req.id %}" class="btn btn-reject">
+                        <i class="fas fa-times"></i> Reject
+                    </a>
+                {% else %}
+                    <span class="status-badge status-{{ req.status }}">
+                        {% if req.status == 'approved' %}✅{% else %}❌{% endif %} {{ req.status|title }}
+                    </span>
+                {% endif %}
+                <a href="{% url 'seller_request_detail' req.id %}" class="btn btn-view">
+                    <i class="fas fa-eye"></i> Details
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <h3 style="color: #6b7280; margin-bottom: 0.5rem;">No requests found</h3>
+            <p>There are no {{ status_filter }} seller requests at the moment.</p>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

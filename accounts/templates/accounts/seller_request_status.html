@@ -1,0 +1,517 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Application Status - EcoShop{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #2d7d6e;
+        --accent: #d4a574;
+    }
+
+    * {
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .status-container {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .status-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .status-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #1a1a1a;
+        margin-bottom: 0.5rem;
+    }
+
+    /* Status Cards */
+    .status-card {
+        background: white;
+        border-radius: 16px;
+        padding: 3rem;
+        text-align: center;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        border: 1px solid #f0f0f0;
+        margin-bottom: 2rem;
+    }
+
+    .status-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.8; }
+    }
+
+    .status-pending .status-icon {
+        animation: pulse 2s ease-in-out infinite;
+    }
+
+    .status-title-text {
+        font-family: 'Playfair Display', serif;
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+
+    .status-pending .status-title-text {
+        color: #f59e0b;
+    }
+
+    .status-approved .status-title-text {
+        color: #10b981;
+    }
+
+    .status-rejected .status-title-text {
+        color: #ef4444;
+    }
+
+    .status-message {
+        font-size: 1.1rem;
+        color: #6b7280;
+        margin-bottom: 2rem;
+        line-height: 1.6;
+    }
+
+    .status-details {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        border: 1px solid #f0f0f0;
+        margin-bottom: 2rem;
+    }
+
+    .details-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #1a1a1a;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .detail-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        padding: 1.5rem 0;
+        border-bottom: 1px solid #f3f4f6;
+    }
+
+    @media (max-width: 768px) {
+        .detail-row {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .detail-row:last-child {
+        border-bottom: none;
+    }
+
+    .detail-label {
+        font-weight: 600;
+        color: #6b7280;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .detail-value {
+        color: #1a1a1a;
+        font-weight: 500;
+        margin-top: 0.5rem;
+    }
+
+    .admin-notes {
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.05));
+        border-left: 4px solid #f59e0b;
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin-top: 1.5rem;
+    }
+
+    .admin-notes-title {
+        font-weight: 700;
+        color: #d97706;
+        margin-bottom: 0.5rem;
+    }
+
+    .admin-notes-content {
+        color: #b45309;
+        line-height: 1.6;
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 1rem 2rem;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        border: none;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary), #3fa088);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(45, 125, 110, 0.3);
+    }
+
+    .btn-secondary {
+        background: white;
+        color: var(--primary);
+        border: 2px solid var(--primary);
+    }
+
+    .btn-secondary:hover {
+        background: var(--primary);
+        color: white;
+    }
+
+    .status-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+
+    .stat-mini {
+        background: linear-gradient(135deg, rgba(45, 125, 110, 0.05), rgba(212, 165, 116, 0.05));
+        border-radius: 12px;
+        padding: 1.5rem;
+        text-align: center;
+        border: 1px solid #f0f0f0;
+    }
+
+    .stat-mini-value {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-mini-label {
+        font-size: 0.9rem;
+        color: #6b7280;
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 3rem 2rem;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        border: 1px solid #f0f0f0;
+    }
+
+    .empty-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+    }
+
+    .empty-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1a1a1a;
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-message {
+        color: #6b7280;
+        margin-bottom: 2rem;
+        font-size: 1.05rem;
+    }
+
+    .progress-steps {
+        display: flex;
+        justify-content: space-between;
+        margin: 2rem 0;
+        position: relative;
+    }
+
+    .progress-steps::before {
+        content: '';
+        position: absolute;
+        top: 20px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: #e5e7eb;
+        z-index: 1;
+    }
+
+    .step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        z-index: 2;
+        flex: 1;
+    }
+
+    .step-circle {
+        width: 40px;
+        height: 40px;
+        background: white;
+        border: 2px solid #e5e7eb;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        transition: all 0.3s;
+    }
+
+    .step-circle.completed {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+    }
+
+    .step-label {
+        font-size: 0.85rem;
+        color: #6b7280;
+        text-align: center;
+    }
+
+    .status-pending .step:nth-child(-n+2) .step-circle {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+    }
+
+    .status-approved .step .step-circle,
+    .status-rejected .step .step-circle {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+    }
+</style>
+
+<div class="status-container">
+    <!-- Header -->
+    <div class="status-header">
+        <h1 class="status-title">Application Status</h1>
+    </div>
+
+    {% if seller_request %}
+        <!-- Status Card -->
+        {% if seller_request.status == 'pending' %}
+        <div class="status-card status-pending">
+            <div class="status-icon">⏳</div>
+            <div class="status-title-text">Under Review</div>
+            <p class="status-message">
+                Your seller application is being reviewed by our team. We're committed to maintaining quality standards for our marketplace.
+            </p>
+            <div class="progress-steps">
+                <div class="step">
+                    <div class="step-circle completed">✓</div>
+                    <div class="step-label">Submitted</div>
+                </div>
+                <div class="step">
+                    <div class="step-circle">2</div>
+                    <div class="step-label">Review</div>
+                </div>
+                <div class="step">
+                    <div class="step-circle">3</div>
+                    <div class="step-label">Approval</div>
+                </div>
+                <div class="step">
+                    <div class="step-circle">4</div>
+                    <div class="step-label">Activated</div>
+                </div>
+            </div>
+            <p style="color: #6b7280; margin-top: 1.5rem;">
+                <i class="fas fa-info-circle"></i> Typically reviewed within 2-3 business days
+            </p>
+        </div>
+
+        {% elif seller_request.status == 'approved' %}
+        <div class="status-card status-approved">
+            <div class="status-icon">🎉</div>
+            <div class="status-title-text">Congratulations!</div>
+            <p class="status-message">
+                Your application has been approved! You now have full access to the seller dashboard and can start listing your eco-friendly products.
+            </p>
+            <div class="progress-steps">
+                <div class="step">
+                    <div class="step-circle completed">✓</div>
+                    <div class="step-label">Submitted</div>
+                </div>
+                <div class="step">
+                    <div class="step-circle completed">✓</div>
+                    <div class="step-label">Review</div>
+                </div>
+                <div class="step">
+                    <div class="step-circle completed">✓</div>
+                    <div class="step-label">Approval</div>
+                </div>
+                <div class="step">
+                    <div class="step-circle completed">✓</div>
+                    <div class="step-label">Activated</div>
+                </div>
+            </div>
+            <div class="action-buttons">
+                <a href="{% url 'seller_dashboard' %}" class="btn btn-primary">
+                    <i class="fas fa-arrow-right"></i> Go to Seller Dashboard
+                </a>
+                <a href="{% url 'add_product' %}" class="btn btn-secondary">
+                    <i class="fas fa-plus"></i> List First Product
+                </a>
+            </div>
+            <div class="status-grid">
+                <div class="stat-mini">
+                    <div class="stat-mini-value">0</div>
+                    <div class="stat-mini-label">Products Listed</div>
+                </div>
+                <div class="stat-mini">
+                    <div class="stat-mini-value">$0</div>
+                    <div class="stat-mini-label">Total Sales</div>
+                </div>
+                <div class="stat-mini">
+                    <div class="stat-mini-value">Verified</div>
+                    <div class="stat-mini-label">Account Status</div>
+                </div>
+            </div>
+        </div>
+
+        {% elif seller_request.status == 'rejected' %}
+        <div class="status-card status-rejected">
+            <div class="status-icon">❌</div>
+            <div class="status-title-text">Application Not Approved</div>
+            <p class="status-message">
+                Unfortunately, your application doesn't meet our current requirements. Please review the feedback below and consider applying again.
+            </p>
+            {% if seller_request.admin_notes %}
+            <div class="admin-notes">
+                <div class="admin-notes-title">📝 Feedback from Our Team</div>
+                <div class="admin-notes-content">{{ seller_request.admin_notes }}</div>
+            </div>
+            {% endif %}
+            <div class="action-buttons">
+                <a href="{% url 'seller_request' %}" class="btn btn-primary">
+                    <i class="fas fa-redo"></i> Submit New Application
+                </a>
+                <a href="/" class="btn btn-secondary">
+                    <i class="fas fa-home"></i> Back to Home
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Details Card -->
+        <div class="status-details">
+            <div class="details-title">
+                <i class="fas fa-file-alt"></i> Application Details
+            </div>
+
+            <div class="detail-row">
+                <div>
+                    <div class="detail-label">Company Name</div>
+                    <div class="detail-value">{{ seller_request.company_name }}</div>
+                </div>
+                <div>
+                    <div class="detail-label">Business Phone</div>
+                    <div class="detail-value">{{ seller_request.phone }}</div>
+                </div>
+            </div>
+
+            <div class="detail-row">
+                <div>
+                    <div class="detail-label">Submitted Date</div>
+                    <div class="detail-value">{{ seller_request.submitted_at|date:"F j, Y \a\t g:i A" }}</div>
+                </div>
+                {% if seller_request.reviewed_at %}
+                <div>
+                    <div class="detail-label">Reviewed Date</div>
+                    <div class="detail-value">{{ seller_request.reviewed_at|date:"F j, Y \a\t g:i A" }}</div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="detail-row">
+                <div>
+                    <div class="detail-label">Status</div>
+                    <div class="detail-value">
+                        <span style="padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.85rem; font-weight: 700;
+                            {% if seller_request.status == 'pending' %}
+                            background: #fef3c7; color: #92400e;
+                            {% elif seller_request.status == 'approved' %}
+                            background: #dcfce7; color: #166534;
+                            {% else %}
+                            background: #fee2e2; color: #991b1b;
+                            {% endif %}">
+                            {{ seller_request.status|title }}
+                        </span>
+                    </div>
+                </div>
+                <div>
+                    <div class="detail-label">Email</div>
+                    <div class="detail-value">{{ seller_request.user.email }}</div>
+                </div>
+            </div>
+
+            <div class="detail-row">
+                <div style="grid-column: 1 / -1;">
+                    <div class="detail-label">Business Description</div>
+                    <div class="detail-value">{{ seller_request.business_description }}</div>
+                </div>
+            </div>
+        </div>
+
+    {% else %}
+        <!-- Empty State -->
+        <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <h2 class="empty-title">No Application Found</h2>
+            <p class="empty-message">You haven't submitted a seller application yet.</p>
+            <div class="action-buttons">
+                <a href="{% url 'seller_request' %}" class="btn btn-primary">
+                    <i class="fas fa-rocket"></i> Apply to Become a Seller
+                </a>
+                <a href="/" class="btn btn-secondary">
+                    <i class="fas fa-home"></i> Back to Home
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}
